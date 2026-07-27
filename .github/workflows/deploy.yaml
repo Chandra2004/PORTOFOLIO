@@ -45,14 +45,14 @@ jobs:
       - name: ⏱️ Set Start Time
         run: echo "START_TIME=$(date +%s)" >> $GITHUB_ENV
 
-      - name: 🐘 Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: "8.2"
-          extensions: mbstring, bcmath, ctype, curl, dom, fileinfo, filter, hash, libxml, openssl, pcre, pdo, session, tokenizer, xml
+      # - name: 🐘 Setup PHP
+      #   uses: shivammathur/setup-php@v2
+      #   with:
+      #     php-version: "8.2"
+      #     extensions: mbstring, bcmath, ctype, curl, dom, fileinfo, filter, hash, libxml, openssl, pcre, pdo, session, tokenizer, xml
 
-      - name: 📦 Install PHP Dependencies
-        run: composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
+      # - name: 📦 Install PHP Dependencies
+      #   run: composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
 
       - name: 🚀 Sync Files via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
