@@ -12,23 +12,23 @@ jobs:
     steps:
       # --- NOTIFIKASI IN-PROGRESS ---
       - name: ⏳ Send In-Progress Notification
-        uses: appleboy/telegram-action@master
+        uses: appleboy/telegram-action@v1.0.0
         with:
           to: ${{ secrets.TELEGRAM_CHAT_ID }}
           token: ${{ secrets.TELEGRAM_TOKEN }}
-          format: markdown
+          format: html
           message: |
-            ⏳ *[DEPLOYMENT IN PROGRESS]*
+            ⏳ <b>[DEPLOYMENT IN PROGRESS]</b>
             ------------------------------------------------
-            *Service*      : `${{ github.repository }}`
-            *Target Env*   : InfinityFree (Production)
-            *Version*      : `${{ github.sha }}`
-            *Triggered By* : @${{ github.actor }}
+            <b>Service</b>      : <code>${{ github.repository }}</code>
+            <b>Target Env</b>   : InfinityFree (Production)
+            <b>Version</b>      : <code>${{ github.sha }}</code>
+            <b>Triggered By</b> : @${{ github.actor }}
 
-            *Status*       : 🧱 Building Environment & FTP Sync
-            *Est. Time*    : ~2 minutes remaining
+            <b>Status</b>       : 🧱 Building Environment & FTP Sync
+            <b>Est. Time</b>    : ~2 minutes remaining
             ------------------------------------------------
-            [📺 Track Live Progress](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">📺 Track Live Progress</a>
 
       - name: 🚚 Get latest code
         uses: actions/checkout@v4
@@ -54,29 +54,6 @@ jobs:
       - name: 📦 Install PHP Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
 
-      # - name: 🟢 Setup Node.js
-      #   uses: actions/setup-node@v4
-      #   with:
-      #     node-version: '20'
-
-      # - name: 📦 Install NPM Dependencies & Build Assets
-      #   run: |
-      #     npm install --legacy-peer-deps
-      #     npm run build
-
-      # - name: ⚙️ Prepare Environment
-      #   env:
-      #     PROD_EXTRAS: ${{ secrets.ENV_PROD_EXTRAS }}
-      #   run: |
-      #     echo "$PROD_EXTRAS" >> .env
-      #     php artisan key:generate --force
-      #     mkdir -p database
-      #     touch database/database.sqlite
-
-      # - name: 🧹 Cleanup
-      #   run: |
-      #     rm -rf node_modules tests .git .github
-
       - name: 🚀 Sync Files via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -84,11 +61,6 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: /chandra-portfolio.rf.gd/htdocs/
-          # exclude: |
-          #   **/.git*
-          #   **/.git*/**
-          #   **/node_modules/**
-          #   **/tests/**
 
       - name: ⏱️ Calculate Duration
         if: always()
@@ -100,49 +72,48 @@ jobs:
       # --- NOTIFIKASI SUCCESS ---
       - name: ✅ Send Professional Success Notification
         if: success()
-        uses: appleboy/telegram-action@master
+        uses: appleboy/telegram-action@v1.0.0
         with:
           to: ${{ secrets.TELEGRAM_CHAT_ID }}
           token: ${{ secrets.TELEGRAM_TOKEN }}
-          format: markdown
+          format: html
           message: |
-            🚀 *[PRODUCTION RELEASE] - SUCCESS*
+            🚀 <b>[PRODUCTION RELEASE] - SUCCESS</b>
             ------------------------------------------------
-            *App*        : `${{ github.repository }}`
-            *Branch*     : `${{ github.ref_name }}`
-            *Author*     : @${{ github.actor }}
-            *Status*     : Deployed to InfinityFree (FTP)
-            *Duration*   : ${{ env.DURATION_MIN }}
+            <b>App</b>        : <code>${{ github.repository }}</code>
+            <b>Branch</b>     : <code>${{ github.ref_name }}</code>
+            <b>Author</b>     : @${{ github.actor }}
+            <b>Status</b>     : Deployed to InfinityFree (FTP)
+            <b>Duration</b>   : ${{ env.DURATION_MIN }}
 
-            📝 *RELEASE CHANGELOG:*
-            `${{ steps.info.outputs.commit_msg }}`
+            📝 <b>RELEASE CHANGELOG:</b>
+            <code>${{ steps.info.outputs.commit_msg }}</code>
 
-            📂 *File Updated:*
-            `${{ steps.info.outputs.changed_files }}`
+            📂 <b>File Updated:</b>
+            <code>${{ steps.info.outputs.changed_files }}</code>
             ------------------------------------------------
-            [🌐 Live App URL](http://${{ secrets.FTP_SERVER }})  [📈 View Logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            <a href="http://${{ secrets.FTP_SERVER }}">🌐 Live App URL</a> | <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">📈 View Logs</a>
 
       # --- NOTIFIKASI FAILED ---
       - name: 🚨 Send Professional Failure Notification
         if: failure()
-        uses: appleboy/telegram-action@master
+        uses: appleboy/telegram-action@v1.0.0
         with:
           to: ${{ secrets.TELEGRAM_CHAT_ID }}
           token: ${{ secrets.TELEGRAM_TOKEN }}
-          format: markdown
+          format: html
           message: |
-            🚨 *[PIPELINE ALERT] - BUILD FAILED*
+            🚨 <b>[PIPELINE ALERT] - BUILD FAILED</b>
             ------------------------------------------------
-            *Project*     : `${{ github.repository }}`
-            *Branch*      : `${{ github.ref_name }}`
-            *Author*      : @${{ github.actor }}
-            *Duration*    : ${{ env.DURATION_MIN }}
+            <b>Project</b>     : <code>${{ github.repository }}</code>
+            <b>Branch</b>      : <code>${{ github.ref_name }}</code>
+            <b>Author</b>      : @${{ github.actor }}
+            <b>Duration</b>    : ${{ env.DURATION_MIN }}
 
-            ❌ *FAILED STAGE:* [Deployment-FTP]
+            ❌ <b>FAILED STAGE:</b> [Deployment-FTP]
 
-            Error Summary:
-            > Pipeline process terminated unexpectedly.
-            > Periksa log di GitHub untuk detail error.
+            <b>Error Summary:</b>
+            <i>Pipeline process terminated unexpectedly. Periksa log di GitHub untuk detail error.</i>
 
             ------------------------------------------------
-            [🔍 View Failure Logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})  [🔄 Re-run Pipeline](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔍 View Failure Logs</a> | <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">🔄 Re-run Pipeline</a>
