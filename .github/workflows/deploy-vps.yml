@@ -1,0 +1,76 @@
+name: Deploy to VPS (chandra.lumino.id)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy-vps:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send In-Progress Notification
+        if: ${{ secrets.TELEGRAM_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
+        uses: appleboy/telegram-action@v1.0.0
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_TOKEN }}
+          format: html
+          message: |
+            <b>[DEPLOYMENT IN PROGRESS]</b>
+            <b>Service</b>: <code>${{ github.repository }}</code>
+            <b>Target</b>: VPS <code>chandra.lumino.id</code>
+            <b>Triggered By</b>: @${{ github.actor }}
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract Info for ChatOps
+        id: info
+        run: |
+          echo "commit_msg=$(git log -1 --pretty=%B | head -n 1)" >> $GITHUB_OUTPUT
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p ${{ secrets.VPS_PORT }} -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Sync Static Files to VPS
+        run: |
+          rsync -rz --no-perms --no-owner --no-group --delete \
+            --exclude='.git*' \
+            --exclude='.github' \
+            -e "ssh -p ${{ secrets.VPS_PORT }}" \
+            ./ ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/chandra.lumino.id/
+
+      - name: Send Success Notification
+        if: ${{ success() && secrets.TELEGRAM_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
+        uses: appleboy/telegram-action@v1.0.0
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_TOKEN }}
+          format: html
+          message: |
+            <b>[PRODUCTION RELEASE] - SUCCESS</b>
+            <b>App</b>: <code>${{ github.repository }}</code>
+            <b>Target</b>: <a href="https://chandra.lumino.id">https://chandra.lumino.id</a>
+            <b>Commit</b>: <code>${{ steps.info.outputs.commit_msg }}</code>
+
+      - name: Send Failure Notification
+        if: ${{ failure() && secrets.TELEGRAM_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
+        uses: appleboy/telegram-action@v1.0.0
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_TOKEN }}
+          format: html
+          message: |
+            <b>[PIPELINE ALERT] - DEPLOY FAILED</b>
+            <b>App</b>: <code>${{ github.repository }}</code>
+            <b>Target</b>: VPS <code>chandra.lumino.id</code>
+            <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">View Failure Logs</a>
